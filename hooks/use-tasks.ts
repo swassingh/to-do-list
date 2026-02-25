@@ -20,8 +20,9 @@ function getSnapshot() {
   return tasks
 }
 
+const EMPTY_TASKS: Task[] = []
 function getServerSnapshot() {
-  return [] as Task[]
+  return EMPTY_TASKS
 }
 
 export function useTasks() {

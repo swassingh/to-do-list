@@ -8,6 +8,7 @@ import { TaskInput } from "@/components/task-input"
 import { TaskList } from "@/components/task-list"
 import { ProgressSidebar } from "@/components/progress-sidebar"
 import { Kbd } from "@/components/ui/kbd"
+import { HelpButton } from "@/components/help-button"
 
 export default function DailyTodoPage() {
   const { tasks, addTask, toggleTask, deleteTask, updateTask, reorderTasks } =
@@ -62,6 +63,8 @@ export default function DailyTodoPage() {
           <ProgressSidebar tasks={tasks} />
         </aside>
       </div>
+
+      <HelpButton />
     </main>
   )
 }
