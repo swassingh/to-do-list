@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { TaskItem } from "@/components/task-item"
-import type { Task, Category } from "@/lib/types"
+import type { Task, Category, Goal } from "@/lib/types"
 import { CATEGORY_LABELS } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -19,18 +19,22 @@ type FilterMode = "all" | "active" | "completed"
 
 interface TaskListProps {
   tasks: Task[]
+  goals?: Goal[]
   onToggle: (id: string) => void
   onDelete: (id: string) => void
   onUpdate: (id: string, updates: Partial<Omit<Task, "id" | "createdAt">>) => void
   onReorder: (tasks: Task[]) => void
+  onGoalClick?: (goalId: string) => void
 }
 
 export function TaskList({
   tasks,
+  goals = [],
   onToggle,
   onDelete,
   onUpdate,
   onReorder,
+  onGoalClick,
 }: TaskListProps) {
   const [filter, setFilter] = useState<FilterMode>("all")
   const [categoryFilter, setCategoryFilter] = useState<string>("all")
@@ -128,12 +132,14 @@ export function TaskList({
             <TaskItem
               key={task.id}
               task={task}
+              goal={task.parentGoalId ? goals.find((g) => g.id === task.parentGoalId) : undefined}
               onToggle={onToggle}
               onDelete={onDelete}
               onUpdate={onUpdate}
               onDragStart={handleDragStart}
               onDragOver={handleDragOver}
               onDrop={handleDrop}
+              onGoalClick={onGoalClick}
             />
           ))}
         </div>

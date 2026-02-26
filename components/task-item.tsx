@@ -5,28 +5,32 @@ import { GripVertical, Pencil, Trash2, Clock, Check, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
-import type { Task } from "@/lib/types"
-import { PRIORITY_LABELS, PRIORITY_COLORS, CATEGORY_LABELS, CATEGORY_COLORS } from "@/lib/types"
+import type { Task, Goal } from "@/lib/types"
+import { PRIORITY_LABELS, PRIORITY_COLORS, CATEGORY_LABELS, CATEGORY_COLORS, TIMEFRAME_COLORS } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 interface TaskItemProps {
   task: Task
+  goal?: Goal | null
   onToggle: (id: string) => void
   onDelete: (id: string) => void
   onUpdate: (id: string, updates: Partial<Omit<Task, "id" | "createdAt">>) => void
   onDragStart: (e: React.DragEvent, task: Task) => void
   onDragOver: (e: React.DragEvent) => void
   onDrop: (e: React.DragEvent, task: Task) => void
+  onGoalClick?: (goalId: string) => void
 }
 
 export function TaskItem({
   task,
+  goal,
   onToggle,
   onDelete,
   onUpdate,
   onDragStart,
   onDragOver,
   onDrop,
+  onGoalClick,
 }: TaskItemProps) {
   const [editing, setEditing] = useState(false)
   const [editTitle, setEditTitle] = useState(task.title)
@@ -118,6 +122,19 @@ export function TaskItem({
       )}
 
       <div className="flex shrink-0 items-center gap-2">
+        {goal && (
+          <button
+            type="button"
+            onClick={() => onGoalClick?.(goal.id)}
+            className={cn(
+              "rounded-md px-2 py-0.5 text-xs font-medium transition-opacity hover:opacity-80",
+              TIMEFRAME_COLORS[goal.timeframe]
+            )}
+            title={`Goal: ${goal.title}`}
+          >
+            {goal.title.length > 12 ? goal.title.slice(0, 10) + "…" : goal.title}
+          </button>
+        )}
         <span
           className={cn(
             "rounded-md px-2 py-0.5 text-xs font-medium",

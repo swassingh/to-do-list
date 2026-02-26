@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useRef, useEffect } from "react"
-import { Plus, Star, Clock } from "lucide-react"
+import { Plus, Star, Clock, Target } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -11,24 +11,42 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import type { Priority, Category } from "@/lib/types"
-import { PRIORITY_LABELS, CATEGORY_LABELS } from "@/lib/types"
+import type { Priority, Category, Goal, Task } from "@/lib/types"
+import { PRIORITY_LABELS, CATEGORY_LABELS, TIMEFRAME_LABELS } from "@/lib/types"
+import { cn } from "@/lib/utils"
 
 interface TaskInputProps {
   onAddTask: (
     title: string,
     priority: Priority,
     category: Category,
-    dueTime: string | null
-  ) => void
+    dueTime: string | null,
+    options?: { parentGoalId?: string; timeframe?: "daily" | "weekly" | "monthly" | "yearly" }
+  ) => Promise<Task>
+  goals?: Goal[]
+  onLinkTaskToGoal?: (goalId: string, taskId: string) => void
 }
 
-export function TaskInput({ onAddTask }: TaskInputProps) {
+export function TaskInput({
+  onAddTask,
+  goals = [],
+  onLinkTaskToGoal,
+}: TaskInputProps) {
   const [title, setTitle] = useState("")
   const [priority, setPriority] = useState<Priority>("medium")
   const [category, setCategory] = useState<Category>("work")
   const [dueTime, setDueTime] = useState("")
+  const [parentGoalId, setParentGoalId] = useState<string>("none")
   const inputRef = useRef<HTMLInputElement>(null)
+
+  const selectedGoal = parentGoalId === "none" ? null : goals.find((g) => g.id === parentGoalId)
+  const categoryLockedToGoal = selectedGoal != null
+
+  useEffect(() => {
+    if (selectedGoal) {
+      setCategory(selectedGoal.category)
+    }
+  }, [parentGoalId, selectedGoal?.id])
 
   useEffect(() => {
     const handleKeydown = (e: KeyboardEvent) => {
@@ -41,12 +59,23 @@ export function TaskInput({ onAddTask }: TaskInputProps) {
     return () => window.removeEventListener("keydown", handleKeydown)
   }, [])
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!title.trim()) return
-    onAddTask(title.trim(), priority, category, dueTime || null)
-    setTitle("")
-    setDueTime("")
-    inputRef.current?.focus()
+    const goalId = parentGoalId === "none" ? undefined : parentGoalId
+    try {
+      const newTask = await onAddTask(title.trim(), priority, category, dueTime || null, {
+        parentGoalId: goalId,
+        timeframe: goalId ? "daily" : undefined,
+      })
+      if (goalId && onLinkTaskToGoal) {
+        onLinkTaskToGoal(goalId, newTask.id)
+      }
+    } finally {
+      setTitle("")
+      setDueTime("")
+      setParentGoalId("none")
+      inputRef.current?.focus()
+    }
   }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -83,8 +112,18 @@ export function TaskInput({ onAddTask }: TaskInputProps) {
           </SelectContent>
         </Select>
 
-        <Select value={category} onValueChange={(v) => setCategory(v as Category)}>
-          <SelectTrigger className="w-auto gap-2 text-sm">
+        <Select
+          value={category}
+          onValueChange={(v) => setCategory(v as Category)}
+          disabled={categoryLockedToGoal}
+        >
+          <SelectTrigger
+            className={cn(
+              "w-auto gap-2 text-sm",
+              categoryLockedToGoal && "opacity-90 cursor-not-allowed"
+            )}
+            title={categoryLockedToGoal ? "Category is locked to the selected goal" : undefined}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -107,6 +146,26 @@ export function TaskInput({ onAddTask }: TaskInputProps) {
             className="h-9 w-[130px] pl-8 text-sm"
           />
         </div>
+
+        {goals.length > 0 && (
+          <Select
+            value={parentGoalId}
+            onValueChange={setParentGoalId}
+          >
+            <SelectTrigger className="w-auto gap-2 text-sm min-w-[120px]">
+              <Target className="size-3.5 text-primary" />
+              <SelectValue placeholder="Link to Goal" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">No goal</SelectItem>
+              {goals.map((g) => (
+                <SelectItem key={g.id} value={g.id}>
+                  {g.title} ({TIMEFRAME_LABELS[g.timeframe]})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
 
         <div className="flex-1" />
 

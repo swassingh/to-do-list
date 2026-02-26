@@ -87,17 +87,47 @@ export function HelpButton() {
 
             <div>
               <h4 className="mb-2 flex items-center gap-2 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                Goals
+              </h4>
+              <ul className="flex flex-col gap-1.5 text-sm text-foreground">
+                <li className="flex items-start gap-2">
+                  <span className="mt-1.5 size-1 shrink-0 rounded-full bg-primary" />
+                  Goals can be daily, weekly, monthly, or yearly. Long-term goals act as parents to smaller sub-tasks.
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="mt-1.5 size-1 shrink-0 rounded-full bg-primary" />
+                  Link tasks to a goal via the &quot;Link to Goal&quot; dropdown when adding a task, or from the goal panel.
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="mt-1.5 size-1 shrink-0 rounded-full bg-primary" />
+                  Completing sub-tasks automatically updates the parent goal&apos;s progress bar.
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="mt-1.5 size-1 shrink-0 rounded-full bg-primary" />
+                  Use the Tasks / Goals tabs to switch views. Open the Goals panel for the full hierarchy.
+                </li>
+              </ul>
+            </div>
+
+            <div className="h-px bg-border" />
+
+            <div>
+              <h4 className="mb-2 flex items-center gap-2 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
                 <Bell className="size-3.5" />
                 Reminders
               </h4>
               <ul className="flex flex-col gap-1.5 text-sm text-foreground">
                 <li className="flex items-center gap-2">
                   <span className="size-1.5 shrink-0 rounded-full bg-stat-blue-text" />
-                  12:00 PM - Create tasks reminder
+                  Plan your day reminder (default 12:00 PM)
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="size-1.5 shrink-0 rounded-full bg-stat-purple-text" />
-                  9:00 PM - Review progress reminder
+                  Review progress reminder (default 9:00 PM)
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="size-1.5 shrink-0 rounded-full bg-primary" />
+                  Use &quot;Adjust times&quot; in the notification banner to set your preferred times.
                 </li>
               </ul>
             </div>

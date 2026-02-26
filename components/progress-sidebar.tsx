@@ -1,16 +1,25 @@
 "use client"
 
-import { TrendingUp, Calendar, Sparkles } from "lucide-react"
+import { TrendingUp, Calendar, Sparkles, Target } from "lucide-react"
 import { Progress } from "@/components/ui/progress"
-import type { Task, Category } from "@/lib/types"
-import { CATEGORY_LABELS, CATEGORY_COLORS } from "@/lib/types"
+import type { Task, Category, Goal } from "@/lib/types"
+import { CATEGORY_LABELS, CATEGORY_COLORS, TIMEFRAME_LABELS, TIMEFRAME_COLORS } from "@/lib/types"
+import type { GoalProgress } from "@/hooks/use-goals"
 import { cn } from "@/lib/utils"
 
 interface ProgressSidebarProps {
   tasks: Task[]
+  goals?: Goal[]
+  getGoalProgress?: (goalId: string) => GoalProgress
+  onGoalsClick?: () => void
 }
 
-export function ProgressSidebar({ tasks }: ProgressSidebarProps) {
+export function ProgressSidebar({
+  tasks,
+  goals = [],
+  getGoalProgress = () => ({ completed: 0, total: 0, percentage: 0 }),
+  onGoalsClick,
+}: ProgressSidebarProps) {
   const totalTasks = tasks.length
   const completedTasks = tasks.filter((t) => t.completed).length
   const remainingTasks = totalTasks - completedTasks
@@ -74,6 +83,69 @@ export function ProgressSidebar({ tasks }: ProgressSidebarProps) {
           </div>
         </div>
       </div>
+
+      {/* Goals Overview */}
+      {goals.length > 0 && (
+        <div className="rounded-xl border border-border bg-card p-5">
+          <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-foreground">
+            <Target className="size-4 text-primary" />
+            Goals overview
+          </h3>
+          <div className="mb-3 flex items-center justify-between text-xs">
+            <span className="text-muted-foreground">{goals.length} goals</span>
+            {goals.length > 0 && (
+              <span className="font-medium text-primary">
+                {Math.round(
+                  goals.reduce((s, g) => s + getGoalProgress(g.id).percentage, 0) /
+                    goals.length
+                )}
+                % avg
+              </span>
+            )}
+          </div>
+          <div className="flex flex-col gap-2">
+            {goals
+              .filter((g) => g.timeframe === "yearly" || g.timeframe === "monthly")
+              .slice(0, 3)
+              .map((goal) => {
+                const prog = getGoalProgress(goal.id)
+                return (
+                  <button
+                    key={goal.id}
+                    type="button"
+                    onClick={onGoalsClick}
+                    className="flex flex-col gap-1 rounded-lg border border-border/50 bg-muted/30 p-2 text-left transition-colors hover:bg-muted/50"
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <span
+                        className={cn(
+                          "rounded px-1.5 py-0.5 text-xs font-medium",
+                          TIMEFRAME_COLORS[goal.timeframe]
+                        )}
+                      >
+                        {TIMEFRAME_LABELS[goal.timeframe]}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {prog.percentage}%
+                      </span>
+                    </div>
+                    <p className="truncate text-xs text-foreground">{goal.title}</p>
+                    <Progress value={prog.percentage} className="h-1" />
+                  </button>
+                )
+              })}
+          </div>
+          {onGoalsClick && (
+            <button
+              type="button"
+              onClick={onGoalsClick}
+              className="mt-3 w-full rounded-md border border-border py-2 text-center text-xs font-medium text-foreground hover:bg-muted"
+            >
+              Open goals
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Categories */}
       <div className="rounded-xl border border-border bg-card p-5">
