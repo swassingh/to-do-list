@@ -50,7 +50,7 @@ export function TaskInput({
 
   useEffect(() => {
     const handleKeydown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "n") {
+      if ((e.ctrlKey || e.metaKey) && e.key === "m") {
         e.preventDefault()
         inputRef.current?.focus()
       }

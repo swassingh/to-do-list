@@ -58,7 +58,7 @@ export default function DailyTodoPage() {
 
   useEffect(() => {
     const handleKeydown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "n") {
+      if ((e.ctrlKey || e.metaKey) && e.key === "m") {
         e.preventDefault()
         if (view === "tasks") {
           taskInputRef.current?.querySelector("input")?.focus()
@@ -108,7 +108,7 @@ export default function DailyTodoPage() {
                 progress) {"·"} Press{" "}
                 <Kbd>Ctrl</Kbd>
                 <span className="text-muted-foreground">+</span>
-                <Kbd>N</Kbd>{" "}
+                <Kbd>M</Kbd>{" "}
                 to {view === "tasks" ? "add task" : "open goals"}
               </p>
             </div>

@@ -202,7 +202,7 @@ export function ProgressSidebar({
           </li>
           <li className="flex items-start gap-2">
             <span className="mt-1.5 size-1 shrink-0 rounded-full bg-primary" />
-            {"Use Ctrl+N to quickly add tasks"}
+            {"Use Ctrl+M to quickly add tasks"}
           </li>
           <li className="flex items-start gap-2">
             <span className="mt-1.5 size-1 shrink-0 rounded-full bg-primary" />

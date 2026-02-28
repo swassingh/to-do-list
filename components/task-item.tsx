@@ -1,11 +1,18 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { GripVertical, Pencil, Trash2, Clock, Check, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
-import type { Task, Goal } from "@/lib/types"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import type { Task, Goal, Priority, Category } from "@/lib/types"
 import { PRIORITY_LABELS, PRIORITY_COLORS, CATEGORY_LABELS, CATEGORY_COLORS, TIMEFRAME_COLORS } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -34,21 +41,43 @@ export function TaskItem({
 }: TaskItemProps) {
   const [editing, setEditing] = useState(false)
   const [editTitle, setEditTitle] = useState(task.title)
+  const [editPriority, setEditPriority] = useState<Priority>(task.priority)
+  const [editCategory, setEditCategory] = useState<Category>(task.category)
+  const [editDueTime, setEditDueTime] = useState(task.dueTime || "")
   const [hovered, setHovered] = useState(false)
+
+  useEffect(() => {
+    if (editing) {
+      setEditTitle(task.title)
+      setEditPriority(task.priority)
+      setEditCategory(task.category)
+      setEditDueTime(task.dueTime || "")
+    }
+  }, [task, editing])
 
   const handleSave = () => {
     if (editTitle.trim()) {
-      onUpdate(task.id, { title: editTitle.trim() })
+      onUpdate(task.id, {
+        title: editTitle.trim(),
+        priority: editPriority,
+        category: editCategory,
+        dueTime: editDueTime || null,
+      })
     }
+    setEditing(false)
+  }
+
+  const handleCancel = () => {
+    setEditTitle(task.title)
+    setEditPriority(task.priority)
+    setEditCategory(task.category)
+    setEditDueTime(task.dueTime || "")
     setEditing(false)
   }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") handleSave()
-    if (e.key === "Escape") {
-      setEditTitle(task.title)
-      setEditing(false)
-    }
+    if (e.key === "Escape") handleCancel()
   }
 
   return (
@@ -61,7 +90,6 @@ export function TaskItem({
       onMouseLeave={() => setHovered(false)}
       onDoubleClick={() => {
         if (!editing) {
-          setEditTitle(task.title)
           setEditing(true)
         }
       }}
@@ -85,28 +113,66 @@ export function TaskItem({
       />
 
       {editing ? (
-        <div className="flex flex-1 items-center gap-2">
-          <Input
-            value={editTitle}
-            onChange={(e) => setEditTitle(e.target.value)}
-            onKeyDown={handleKeyDown}
-            autoFocus
-            className="h-7 text-sm"
-          />
-          <Button variant="ghost" size="icon" className="size-7" onClick={handleSave}>
-            <Check className="size-3.5" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-7"
-            onClick={() => {
-              setEditTitle(task.title)
-              setEditing(false)
-            }}
-          >
-            <X className="size-3.5" />
-          </Button>
+        <div className="flex flex-1 flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <Input
+              value={editTitle}
+              onChange={(e) => setEditTitle(e.target.value)}
+              onKeyDown={handleKeyDown}
+              autoFocus
+              className="h-7 text-sm flex-1"
+            />
+            <Button variant="ghost" size="icon" className="size-7" onClick={handleSave}>
+              <Check className="size-3.5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-7"
+              onClick={handleCancel}
+            >
+              <X className="size-3.5" />
+            </Button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Select value={editPriority} onValueChange={(v) => setEditPriority(v as Priority)}>
+              <SelectTrigger className="h-7 w-auto gap-2 text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(Object.entries(PRIORITY_LABELS) as [Priority, string][]).map(
+                  ([value, label]) => (
+                    <SelectItem key={value} value={value}>
+                      {label}
+                    </SelectItem>
+                  )
+                )}
+              </SelectContent>
+            </Select>
+            <Select value={editCategory} onValueChange={(v) => setEditCategory(v as Category)}>
+              <SelectTrigger className="h-7 w-auto gap-2 text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(Object.entries(CATEGORY_LABELS) as [Category, string][]).map(
+                  ([value, label]) => (
+                    <SelectItem key={value} value={value}>
+                      {label}
+                    </SelectItem>
+                  )
+                )}
+              </SelectContent>
+            </Select>
+            <div className="relative flex items-center">
+              <Clock className="pointer-events-none absolute left-2 size-3 text-muted-foreground" />
+              <Input
+                type="time"
+                value={editDueTime}
+                onChange={(e) => setEditDueTime(e.target.value)}
+                className="h-7 w-[110px] pl-7 text-xs"
+              />
+            </div>
+          </div>
         </div>
       ) : (
         <div className="flex flex-1 items-center gap-2 overflow-hidden">
@@ -170,7 +236,6 @@ export function TaskItem({
           size="icon"
           className="size-7"
           onClick={() => {
-            setEditTitle(task.title)
             setEditing(true)
           }}
         >

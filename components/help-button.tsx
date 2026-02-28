@@ -50,7 +50,7 @@ export function HelpButton() {
                   <span className="flex items-center gap-0.5">
                     <kbd className="rounded-md border border-border bg-muted px-1.5 py-0.5 text-xs font-mono text-muted-foreground">Ctrl</kbd>
                     <span className="text-muted-foreground text-xs">+</span>
-                    <kbd className="rounded-md border border-border bg-muted px-1.5 py-0.5 text-xs font-mono text-muted-foreground">N</kbd>
+                    <kbd className="rounded-md border border-border bg-muted px-1.5 py-0.5 text-xs font-mono text-muted-foreground">M</kbd>
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
